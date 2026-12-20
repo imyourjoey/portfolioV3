@@ -1,0 +1,18 @@
+// Cloudflare Workers static-assets deploy: serves the built site from dist/, no server code.
+// Deploy with `npm run deploy` (runs `wrangler login` first if you're not signed in).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "joeylim-portfolio",
+  "account_id": "865330925f1d7eb9c15e6674f89db9c3",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // joeylim.my's DNS is on Cloudflare, so the Worker can own these hostnames.
+  "routes": [
+    { "pattern": "joeylim.my", "custom_domain": true },
+    { "pattern": "www.joeylim.my", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
