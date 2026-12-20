@@ -1,217 +1,230 @@
 import ArrowTopRightOnSquareIcon from "./icons/ArrowTopRightOnSquareIcon";
-import WhatsAppIcon from "./icons/WhatsappIcon";
-import EmailIcon from "./icons/EmailIcon";
-import ResumeIcon from "./icons/ResumeIcon";
-import LinkedInIcon from "./icons/LinkedinIcon";
-import LogoCarousel from "./LogoCarousel";
+import Reveal from "./Reveal";
+import {
+  contacts,
+  email,
+  experience,
+  projects,
+  resumeUrl,
+  techStack,
+} from "./data";
+
+const focusRing =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
+// Each tile gets the pointer position relative to itself, so the light carries across neighbouring tiles.
+function moveSpotlight(event) {
+  for (const tile of event.currentTarget.querySelectorAll(".spotlight")) {
+    const { left, top } = tile.getBoundingClientRect();
+    tile.style.setProperty("--x", `${event.clientX - left}px`);
+    tile.style.setProperty("--y", `${event.clientY - top}px`);
+  }
+}
+
+const spotlightHandlers = {
+  onPointerMove: moveSpotlight,
+  onPointerOver: moveSpotlight, // keeps up when the page scrolls under a still pointer
+};
+
+function SectionHeading({ children }) {
+  return (
+    <Reveal
+      as="h2"
+      className="mb-5 text-xl font-semibold tracking-[-0.015em] text-ink sm:mb-6 sm:text-2xl"
+    >
+      {children}
+    </Reveal>
+  );
+}
+
+function Aurora({ className = "" }) {
+  return (
+    <div className={`aurora ${className}`} aria-hidden="true">
+      <span />
+      <span />
+      <span />
+    </div>
+  );
+}
 
 function App() {
   return (
-    <>
-      <div className="max-w-[700px] md:mx-auto mx-5">
-        <div className="mt-6 sm:mt-16">
+    <div className="relative">
+      <Aurora />
+      <Aurora className="aurora-end" />
+
+      <main className="relative mx-auto max-w-[860px] px-5">
+        <header className="flex flex-col items-center pt-14 text-center sm:pt-20">
           <img
-            src="propic.jpeg"
-            alt="Joey Profile Pic"
-            className="w-[100px] h-[100px] rounded-full mb-6 border-2"
+            src="/propic.jpeg"
+            alt="Joey Lim"
+            width="640"
+            height="640"
+            className="enter h-36 w-36 rounded-full shadow-[0_1px_2px_rgb(30_60_110/0.06),0_16px_32px_-16px_rgb(30_60_110/0.3)] sm:h-40 sm:w-40"
           />
+          <div className="mt-7 max-w-[580px]">
+            <h1
+              style={{ "--delay": "80ms" }}
+              className="enter text-[1.75rem] font-semibold leading-[1.12] tracking-[-0.025em] text-ink md:text-[2.5rem]"
+            >
+              I&apos;m Joey,
+              <br />a fullstack developer.
+            </h1>
+            <p
+              style={{ "--delay": "160ms" }}
+              className="enter mt-4 text-balance text-base leading-[1.6] text-[#5f5f64] md:mt-5"
+            >
+              <span className="text-ink sm:block">
+                I&apos;m product-focused, build with AI and pick up new tech
+                fast.
+              </span>{" "}
+              I care about what people actually need, then use the right tools
+              to ship it.
+            </p>
 
-          <h2 className="text-[1.375rem] font-semibold mb-6">
-            I'm Joey, a fullstack developer.
-          </h2>
+            <section className="enter mt-6 md:mt-7" style={{ "--delay": "240ms" }}>
+              <h2 className="sr-only">Contact Me</h2>
+              <div className="flex items-center justify-center gap-2.5">
+                <a
+                  href={resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`flex h-11 items-center rounded-[10px] bg-accent px-6 text-[0.938rem] font-medium text-white transition-colors duration-200 hover:bg-accent-hover ${focusRing}`}
+                >
+                  View resume
+                </a>
+                <ul className="flex gap-2.5">
+                  {contacts.map(({ label, href, Icon }) => (
+                    <li key={href}>
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={label}
+                        className={`group relative flex h-11 w-11 items-center justify-center rounded-[10px] bg-tile text-ink ring-1 ring-inset ring-ink/[0.12] transition-colors duration-200 hover:bg-tile-hover hover:ring-ink/20 ${focusRing}`}
+                      >
+                        <Icon className="h-[1.125rem] w-[1.125rem]" />
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute top-full mt-2 rounded-md bg-ink px-2 py-1 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+                        >
+                          {label}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          </div>
+        </header>
+
+        <section className="mt-16 sm:mt-20">
+          <SectionHeading>My Experience</SectionHeading>
+          <div {...spotlightHandlers} className="spotlight-group">
+            <ol className="spotlight divide-y divide-ink/[0.07] rounded-2xl bg-tile px-5 sm:px-8">
+              {experience.map(({ company, period, role, description, stack }) => (
+                <Reveal
+                  as="li"
+                  key={company}
+                  className="grid gap-4 py-6 sm:grid-cols-[11rem_1fr] sm:gap-8 sm:py-8"
+                >
+                  <div className="flex items-baseline justify-between gap-4 sm:block">
+                    <h3 className="text-[1.063rem] font-semibold leading-6 tracking-[-0.01em] text-ink">
+                      {company}
+                    </h3>
+                    <p className="shrink-0 text-[0.813rem] leading-5 text-ink-muted sm:mt-1">
+                      {period}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[0.938rem] font-medium leading-6 text-ink">
+                      {role}
+                    </p>
+                    <p className="mt-1.5 text-pretty text-[0.938rem] leading-relaxed text-ink-muted">
+                      {description}
+                    </p>
+                    <ul
+                      aria-label="Tools used"
+                      className="mt-4 flex flex-wrap gap-1.5"
+                    >
+                      {stack.map((tool) => (
+                        <li
+                          key={tool}
+                          className="rounded-md bg-[#eef3fa] px-2 py-1 text-xs font-medium text-[#4a5568]"
+                        >
+                          {tool}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </Reveal>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="mt-16 sm:mt-20">
+          <SectionHeading>My Projects</SectionHeading>
+          <ul
+            {...spotlightHandlers}
+            className="spotlight-group grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4"
+          >
+            {projects.map(({ name, href, description }, index) => (
+              <Reveal as="li" key={href} delay={(index % 2) * 80}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`spotlight group block h-full rounded-2xl bg-tile p-5 transition-shadow duration-300 hover:shadow-[0_8px_24px_-8px_rgb(30_60_110/0.16)] sm:p-6 ${focusRing}`}
+                >
+                  <h3 className="flex items-center justify-between gap-3 text-[1.063rem] font-semibold tracking-[-0.01em] text-ink">
+                    {name}
+                    <ArrowTopRightOnSquareIcon className="h-4 w-4 shrink-0 text-ink-muted transition-colors duration-300 group-hover:text-accent-soft" />
+                  </h3>
+                  <p className="mt-1.5 text-pretty text-[0.938rem] leading-normal text-ink-muted">
+                    {description}
+                  </p>
+                </a>
+              </Reveal>
+            ))}
+          </ul>
+        </section>
+
+        <section className="mt-16 sm:mt-20">
+          <SectionHeading>My Tech Stack</SectionHeading>
+          <div {...spotlightHandlers} className="spotlight-group">
+            <ul className="spotlight grid grid-cols-3 gap-y-7 rounded-2xl bg-tile px-3 py-7 sm:grid-cols-9 sm:px-4 sm:py-8">
+              {techStack.map(({ name, Icon }, index) => (
+                <Reveal
+                  as="li"
+                  key={name}
+                  delay={index * 50}
+                  className="flex flex-col items-center gap-2.5 text-center text-xs text-ink-muted"
+                >
+                  <Icon aria-hidden="true" className="h-6 w-6 text-ink" />
+                  {name}
+                </Reveal>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </main>
+
+      <footer className="relative mt-16 border-t border-ink/10 py-6 sm:mt-24">
+        <div className="mx-auto flex max-w-[860px] flex-wrap justify-between gap-x-6 gap-y-2 px-5 text-xs text-ink-muted">
+          <p>
+            © {new Date().getFullYear()} Joey Lim Jun Yi. All rights reserved.
+          </p>
+          <a
+            href={`mailto:${email}`}
+            className={`rounded transition-colors duration-200 hover:text-accent ${focusRing}`}
+          >
+            {email}
+          </a>
         </div>
-
-        <p className="text-[0.813rem] md:text-[0.938rem] leading-[1.6em] text-[#434A54]">
-          I'm a fresh Computer Science graduate with a passion for software
-          engineering, cybersecurity, and AI. I'm seeking opportunities in
-          Singapore and Malaysia to grow and contribute. With resilience,
-          attention to detail, and a strong desire to learn, I'm ready to make
-          an impact. Let's connect!
-        </p>
-
-        <h6 className="mt-12 text-[#9CA3AF] font-semibold text-[0.875rem] mb-4">
-          Contact Me
-        </h6>
-        <div className="flex gap-x-3 gap-y-3 flex-wrap">
-          <a
-            href="https://drive.google.com/file/d/1qX5KCrARB2RPCJ062JVM8fchuoZBcqVU/view"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-[#f3f4f6] py-2 px-3 rounded-md border flex items-center"
-          >
-            <div className="flex items-center">
-              <ResumeIcon className="text-[#374151] w-3.5 h-3.5" />
-              <span className="ms-1 text-[0.75rem] text-[#374151]">Resume</span>
-            </div>
-          </a>
-          <a
-            href="https://www.linkedin.com/in/joeylimjunyi/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-[#f3f4f6] py-2 px-3 rounded-md border flex items-center"
-          >
-            <div className="flex items-center">
-              <LinkedInIcon className="text-[#374151] w-3.5 h-3.5" />
-              <span className="ms-1 text-[0.75rem] text-[#374151]">
-                Linkedin
-              </span>
-            </div>
-          </a>
-          <a
-            href="https://wa.me/60163035651" // Direct WhatsApp chat link
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-[#f3f4f6] py-2 px-3 rounded-md border flex items-center"
-          >
-            <div className="flex items-center">
-              <WhatsAppIcon className="text-[#374151] w-3.5 h-3.5" />
-              <span className="ms-1 text-[0.75rem] text-[#374151]">
-                +60 16 303 5651
-              </span>
-            </div>
-          </a>
-          <a
-            href="mailto:joeylim016@gmail.com" // Direct WhatsApp chat link
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-[#f3f4f6] py-2 px-3 rounded-md border flex items-center"
-          >
-            <div className="flex items-center">
-              <EmailIcon className="text-[#374151] w-3.5 h-3.5" />
-              <span className="ms-1 text-[0.75rem] text-[#374151]">
-                joeylim016@gmail.com
-              </span>
-            </div>
-          </a>
-        </div>
-
-        <h6 className="mt-16 text-[#9CA3AF] font-semibold text-[0.875rem] mb-4">
-          My Projects
-        </h6>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 mb-6">
-          {/* FIRST PROJECT */}
-          <div className="flex-1 mb-10">
-            <div className="flex items-center mb-2">
-              <a
-                href="https://innobat.mycscums.com.my/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center"
-              >
-                <span className="font-medium">Innobat.ai</span>
-                <ArrowTopRightOnSquareIcon className="w-4 h-4 text-[#a2a1a6] ms-3" />
-              </a>
-            </div>
-            <div className="text-[0.813rem] md:text-[0.938rem] leading-[1.6em] text-[#434A54]">
-              AI tool that generates product ideas by analyzing a brand's
-              current offerings.
-            </div>
-          </div>
-
-          {/* SECOND PROJECT */}
-          <div className="flex-1 mb-10">
-            <div className="flex items-center mb-2">
-              <a
-                href="https://staging.mycscums.com.my/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center"
-              >
-                <span className="font-medium">MyCSC@UMS</span>
-                <ArrowTopRightOnSquareIcon className="w-4 h-4 text-[#a2a1a6] ms-3" />
-              </a>
-            </div>
-            <div className="text-[0.813rem] md:text-[0.938rem] leading-[1.6em] text-[#434A54]">
-              Role-based CRM system to streamline clinic operations, built for
-              MyCyberSecurity UMS™.
-            </div>
-          </div>
-
-          {/* THIRD PROJECT */}
-          <div className="flex-1 mb-10">
-            <div className="flex items-center mb-2">
-              <a
-                href="https://bitview.mycscums.com.my/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center"
-              >
-                <span className="font-medium">BitView</span>
-                <ArrowTopRightOnSquareIcon className="w-4 h-4 text-[#a2a1a6] ms-3" />
-              </a>
-            </div>
-            <div className="text-[0.813rem] md:text-[0.938rem] leading-[1.6em] text-[#434A54]">
-              AI tool that displays Bitcoin's historical prices and predictions.
-            </div>
-          </div>
-
-          {/* FOURTH PROJECT */}
-          <div className="flex-1 mb-10">
-            <div className="flex items-center mb-2">
-              <a
-                href="https://ezrecipe.mycscums.com.my/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center"
-              >
-                <span className="font-medium">EZRecipe</span>
-                <ArrowTopRightOnSquareIcon className="w-4 h-4 text-[#a2a1a6] ms-3" />
-              </a>
-            </div>
-            <div className="text-[0.813rem] md:text-[0.938rem] leading-[1.6em] text-[#434A54]">
-              A recipe recommendation tool based on selected food category.
-            </div>
-          </div>
-
-          {/* FIFTH PROJECT */}
-          <div className="flex-1 mb-10">
-            <div className="flex items-center mb-2">
-              <a
-                href="https://imyourjoy.vercel.app/ws"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center"
-              >
-                <span className="font-medium">WhatsApp Link Generator </span>
-                <ArrowTopRightOnSquareIcon className="w-4 h-4 text-[#a2a1a6] ms-3" />
-              </a>
-            </div>
-            <div className="text-[0.813rem] md:text-[0.938rem] leading-[1.6em] text-[#434A54]">
-              A tool that easily generates a direct link to start a WhatsApp
-              chat with any phone number.
-            </div>
-          </div>
-
-          {/* SIXTH PROJECT */}
-          <div className="flex-1 mb-10">
-            <div className="flex items-center mb-2">
-              <a
-                href="https://imyourjoy.vercel.app/poke"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center"
-              >
-                <span className="font-medium">Pokemon Quiz</span>
-                <ArrowTopRightOnSquareIcon className="w-4 h-4 text-[#a2a1a6] ms-3" />
-              </a>
-            </div>
-            <div className="text-[0.813rem] md:text-[0.938rem] leading-[1.6em] text-[#434A54]">
-              A Pokémon quiz game based on facts about your favorite Pokémon.
-            </div>
-          </div>
-        </div>
-
-        <h6 className="mt-8 mb-2 text-[#9CA3AF] font-semibold text-[0.875rem]">
-          My Tech Stack
-        </h6>
-        <LogoCarousel />
-      </div>
-      <hr className="mt-14 mb-8" />
-      <div className="max-w-[700px] md:mx-auto mx-5 mb-8 text-[#9CA3AF] text-[0.75rem]">
-        © {new Date().getFullYear()} Joey Lim Jun Yi. All rights reserved.
-      </div>
-    </>
+      </footer>
+    </div>
   );
 }
 
